@@ -1,4 +1,856 @@
-<!doctype html>
-<meta charset="utf-8">
-<title>Yakında</title>
-<h1>Merhaba, sitem yolda.</h1>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Öykü Kaman — Portfolio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Google Fonts: Display Pixel/Geometric + Crisp Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --pink: #ff1ec9;
+      --grey: #b8bcc0;
+      --light-grey: #d9dbde;
+      --blue: #0a84ff;
+      --green: #00b43b;
+      --orange: #ff4500;
+      --black: #0a0a0a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--black);
+      color: var(--black);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Silkscreen', sans-serif;
+      letter-spacing: -0.04em;
+      line-height: 0.92;
+    }
+
+    .font-syne {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* Checkerboard background for 06 CONTACT */
+    .bg-checkerboard {
+      background-color: #a8acb0;
+      background-image:
+        linear-gradient(45deg, var(--pink) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--pink) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--pink) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--pink) 75%);
+      background-size: 48px 48px;
+      background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+    }
+
+    /* Main 3x2 grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      width: 100vw;
+      height: 100vh;
+      gap: 3px;
+      background-color: var(--black);
+    }
+
+    @media (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, minmax(260px, 1fr));
+        height: auto;
+        min-height: 100vh;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(6, minmax(210px, auto));
+        height: auto;
+        min-height: 100vh;
+      }
+    }
+
+    .tile {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    .tile-number-bg {
+      position: absolute;
+      right: -6%;
+      bottom: -14%;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(14rem, 27vw, 26rem);
+      line-height: 0.78;
+      color: #a6aab0;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tile:hover .tile-number-bg {
+      transform: scale(1.06) translate(-6px, -6px);
+    }
+
+    .tile-arrow {
+      transition: transform 0.25s ease;
+    }
+
+    .tile:hover .tile-arrow {
+      transform: translate(4px, -4px);
+    }
+
+    /* Fullscreen Overlay Panel */
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      opacity: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .panel-overlay.active {
+      display: flex;
+    }
+
+    .panel-giant-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(16rem, 42vw, 38rem);
+      line-height: 0.75;
+      color: rgba(166, 170, 176, 0.55);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Custom Scrollbar inside panels */
+    .panel-overlay::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-overlay::-webkit-scrollbar-thumb {
+      background: #000;
+    }
+
+    /* Highlight badge text */
+    .hl-white {
+      background: #fff;
+      padding: 0 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hl-orange {
+      background: var(--orange);
+      padding: 0 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hl-blue {
+      background: var(--blue);
+      padding: 0 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .hl-pink {
+      background: var(--pink);
+      padding: 0 0.2em;
+    }
+
+    /* Mobile helper bar */
+    @media (max-width: 640px) {
+      .tile-number-bg {
+        font-size: 13rem;
+        right: -4%;
+        bottom: -18%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN 6-BLOCK GRID -->
+  <main class="bento-grid" id="bentoGrid">
+
+    <!-- 01 WHO I AM -->
+    <section
+      class="tile flex flex-col justify-between p-5 md:p-7"
+      style="background-color: var(--pink);"
+      data-panel="panel-01"
+      aria-label="01 Who I Am"
+    >
+      <div class="tile-number-bg">1</div>
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-black text-white px-1.5 py-0.5">01</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] uppercase text-black">WHO<br/>I AM</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black">↗</span>
+      </div>
+      <div class="relative z-10 flex items-end justify-between">
+        <div class="border-2 border-black bg-black/5 px-2.5 py-1.5 text-[11px] font-bold leading-tight uppercase">
+          Öykü Kaman<br/>
+          <span class="font-normal">Software Eng. &amp; Graphic Design</span>
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-wider bg-black text-white px-2 py-0.5">Staj Arıyorum</span>
+      </div>
+    </section>
+
+    <!-- 02 MY WORK -->
+    <section
+      class="tile flex flex-col justify-between p-5 md:p-7"
+      style="background-color: var(--light-grey);"
+      data-panel="panel-02"
+      aria-label="02 My Work"
+    >
+      <div class="tile-number-bg" style="color: rgba(130, 134, 140, 0.35);">2</div>
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-black text-white px-1.5 py-0.5">02</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] uppercase text-black">MY<br/>WORK</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black">↗</span>
+      </div>
+      <div class="relative z-10 flex flex-wrap gap-1.5 items-center">
+        <span class="bg-black text-white text-xs font-bold px-2.5 py-1 uppercase">FloraHeal (2025)</span>
+        <span class="border border-black text-black text-xs font-bold px-2.5 py-1 uppercase">Scrum Master</span>
+        <span class="border border-black text-black text-xs font-bold px-2.5 py-1 uppercase">YEA Cert.</span>
+      </div>
+    </section>
+
+    <!-- 03 WHAT I DO -->
+    <section
+      class="tile flex flex-col justify-between p-5 md:p-7"
+      style="background-color: var(--blue);"
+      data-panel="panel-03"
+      aria-label="03 What I Do"
+    >
+      <div class="tile-number-bg">3</div>
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-black text-white px-1.5 py-0.5">03</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] uppercase text-black">WHAT<br/>I DO</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black">↗</span>
+      </div>
+      <div class="relative z-10 grid grid-cols-3 gap-1.5 max-w-[210px]">
+        <div class="bg-white p-2 border border-black">
+          <div class="font-display text-base">S</div>
+          <div class="text-[9px] font-bold uppercase mt-1">Software</div>
+        </div>
+        <div class="bg-[#ff1ec9] p-2 border border-black">
+          <div class="font-display text-base">D</div>
+          <div class="text-[9px] font-bold uppercase mt-1">Design</div>
+        </div>
+        <div class="bg-black text-white p-2 border border-black">
+          <div class="font-display text-base">C</div>
+          <div class="text-[9px] font-bold uppercase mt-1">Community</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 MY JOURNEY -->
+    <section
+      class="tile flex flex-col justify-between p-5 md:p-7"
+      style="background-color: var(--green);"
+      data-panel="panel-04"
+      aria-label="04 My Journey"
+    >
+      <div class="tile-number-bg">4</div>
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-black text-white px-1.5 py-0.5">04</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] uppercase text-black">MY<br/>JOURNEY</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black">↗</span>
+      </div>
+      <div class="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold uppercase text-black">
+        <span>2018-22 High School</span>
+        <span>→</span>
+        <span>Erasmus+</span>
+        <span>→</span>
+        <span>MSKÜ</span>
+        <span>→</span>
+        <span class="bg-[#ff1ec9] px-1.5 py-0.5">Istanbul Univ.</span>
+      </div>
+    </section>
+
+    <!-- 05 WHAT'S NEXT -->
+    <section
+      class="tile flex flex-col justify-between p-5 md:p-7"
+      style="background-color: var(--orange);"
+      data-panel="panel-05"
+      aria-label="05 What's Next"
+    >
+      <div class="tile-number-bg">5</div>
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-black text-white px-1.5 py-0.5">05</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] uppercase text-black">WHAT'S<br/>NEXT</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black">↗</span>
+      </div>
+      <div class="relative z-10">
+        <p class="text-sm sm:text-base font-bold text-black">
+          I'm looking for an <span class="bg-blue-500 text-black px-1.5 py-0.5" style="background: var(--blue);">internship</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 06 CONTACT -->
+    <section
+      class="tile bg-checkerboard flex flex-col justify-between p-5 md:p-7"
+      data-panel="panel-06"
+      aria-label="06 Contact"
+    >
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-widest mb-2 bg-[#00b43b] text-black px-1.5 py-0.5">06</span>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.5rem] uppercase text-black bg-[#a8acb0]/80 px-1 inline-block">CONTACT</h2>
+        </div>
+        <span class="tile-arrow text-2xl font-bold text-black bg-white/80 px-1.5">↗</span>
+      </div>
+      <div class="relative z-10 flex items-center justify-between">
+        <span class="text-2xl sm:text-3xl font-bold text-black bg-[#a8acb0]/90 px-2 py-1">Say hello →</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FULLSCREEN PANELS ==================== -->
+
+  <!-- PANEL 01: WHO I AM -->
+  <div id="panel-01" class="panel-overlay" style="background-color: var(--pink);">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+      <div class="fixed left-4 top-1/2 -translate-y-1/2 panel-giant-num -z-0 hidden lg:block">1</div>
+
+      <!-- Header -->
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2" style="background: var(--orange);">01</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black">WHO<br/>I AM</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <!-- Content -->
+      <div class="relative z-10 max-w-4xl lg:ml-auto lg:w-[70%] my-10">
+        <h3 class="text-3xl sm:text-5xl md:text-[3.4rem] font-bold leading-[1.12] tracking-tight text-black">
+          I combine <span class="hl-white">software engineering</span> and <span class="hl-orange">visual design</span> within active IT communities.
+        </h3>
+
+        <div class="mt-8 space-y-5 text-base sm:text-lg md:text-xl font-medium leading-relaxed text-black max-w-3xl">
+          <p>
+            Outside of school, I participate in department-related IT communities, promotional-design, and social event projects. With my strong communication skills, I can express myself clearly within teams. I am currently studying <strong>Software Engineering in English at Muğla Sıtkı Koçman University</strong> (2023–) and pursuing an <strong>Associate Degree in Graphic Design at Istanbul University</strong> (2026–).
+          </p>
+          <p>
+            Before university, I was actively involved in <strong>karate for 8 years</strong> as a licensed athlete and achieved success in various tournaments. In my final year of high school, I had the opportunity to participate in an <strong>Erasmus+ program in Riga, Latvia</strong>, which enriched me in terms of international relations and cultural exchange.
+          </p>
+        </div>
+
+        <!-- Quick Facts / Hobbies from CV -->
+        <div class="mt-10 border-t-2 border-black pt-6">
+          <div class="text-xs font-bold uppercase tracking-widest mb-3">Interests &amp; Hobbies (CV)</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold bg-white">English / B1-B2</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Rally Marshal / Class B</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Reference Drawing</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Painting</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Jewelry Design</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Poster &amp; Collage Art</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Clay Sculpting</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Amateur Photography</span>
+            <span class="border-2 border-black px-3 py-1 text-xs sm:text-sm font-bold">Fitness / Cycling</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase border-t border-black pt-4">
+        <span>Öykü Kaman — Portfolio</span>
+        <button class="next-panel hover:underline" data-target="panel-02">02 MY WORK →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 02: MY WORK -->
+  <div id="panel-02" class="panel-overlay" style="background-color: var(--light-grey);">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+      <div class="fixed left-4 top-1/2 -translate-y-1/2 panel-giant-num -z-0 hidden lg:block">2</div>
+
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2 bg-black text-white">02</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black">MY<br/>WORK</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="relative z-10 max-w-4xl lg:ml-auto lg:w-[70%] my-10 space-y-10">
+
+        <!-- Featured Project: FloraHeal -->
+        <article class="border-4 border-black bg-white p-6 sm:p-8 shadow-[8px_8px_0px_#0a0a0a]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="bg-[#00b43b] text-black text-xs font-bold uppercase px-2.5 py-1 border border-black">Group Project — 2025</span>
+            <span class="text-xs font-bold uppercase tracking-widest">Role: Scrum Master</span>
+          </div>
+          <h3 class="font-syne text-3xl sm:text-5xl font-extrabold uppercase tracking-tight">FLORAHEAL</h3>
+          <p class="mt-4 text-base sm:text-lg font-medium leading-relaxed text-black/85">
+            2025 Group Project developed with a full-stack architecture where I served as the <strong>Scrum Master</strong>.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">HTML</span>
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">CSS</span>
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">JavaScript</span>
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">Python</span>
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">Node.js</span>
+            <span class="bg-black text-white text-xs font-bold px-2.5 py-1">MongoDB</span>
+          </div>
+        </article>
+
+        <!-- Certificate -->
+        <article class="border-2 border-black bg-[#eceef0] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest block mb-1">Certificate — 2023</span>
+            <h4 class="text-xl sm:text-2xl font-bold uppercase">YEA (GEA) Academy</h4>
+            <p class="text-sm sm:text-base font-medium mt-1">Young Executive Academy (Global Executive Academy) — Certificate of Participation</p>
+          </div>
+          <a
+            href="https://drive.google.com/file/d/1EVCLMG1X9UWSJOA3RVRBBWJKANJOGDT2/view?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 border-2 border-black bg-[#ff1ec9] text-black font-bold text-xs uppercase px-5 py-3 hover:bg-black hover:text-white transition shrink-0"
+          >
+            Sertifikayı Gör ↗
+          </a>
+        </article>
+
+        <!-- Work Experience Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border-t-4 border-black pt-4">
+            <div class="text-xs font-bold uppercase tracking-widest text-black/70">2024</div>
+            <h4 class="text-2xl font-bold mt-1">Beyoğlu Sanat</h4>
+            <p class="text-sm font-medium mt-1">Animator</p>
+          </div>
+          <div class="border-t-4 border-black pt-4">
+            <div class="text-xs font-bold uppercase tracking-widest text-black/70">2026</div>
+            <h4 class="text-2xl font-bold mt-1">Şok Marketler</h4>
+            <p class="text-sm font-medium mt-1">Sales Associate</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase border-t border-black pt-4">
+        <button class="next-panel hover:underline" data-target="panel-01">← 01 WHO I AM</button>
+        <button class="next-panel hover:underline" data-target="panel-03">03 WHAT I DO →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 03: WHAT I DO -->
+  <div id="panel-03" class="panel-overlay" style="background-color: var(--blue);">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+      <div class="fixed left-4 top-1/2 -translate-y-1/2 panel-giant-num -z-0 hidden lg:block">3</div>
+
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2" style="background: var(--pink);">03</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black">WHAT<br/>I DO</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <!-- 3-Column layout mirroring screenshot 03 -->
+      <div class="relative z-10 max-w-5xl lg:ml-auto lg:w-[74%] my-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+          <!-- Column 1: Software -->
+          <div class="border-t-4 border-black pt-5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold uppercase mb-2">S for</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold uppercase leading-tight">Software<br/>Engineering</h3>
+              <p class="text-sm font-medium mt-3 leading-relaxed">
+                Programming Languages (Beginner Level) &amp; full-stack group project experience.
+              </p>
+            </div>
+            <div class="border-t-2 border-black mt-6 pt-4 text-xs font-bold uppercase space-y-1.5">
+              <div>▪ Python</div>
+              <div>▪ C</div>
+              <div>▪ Java</div>
+              <div>▪ HTML / CSS / JS</div>
+              <div>▪ Node.js / MongoDB</div>
+            </div>
+          </div>
+
+          <!-- Column 2: Design & Art -->
+          <div class="border-t-4 border-black pt-5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold uppercase mb-2">D for</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold uppercase leading-tight">Graphic<br/>Design &amp; Art</h3>
+              <p class="text-sm font-medium mt-3 leading-relaxed">
+                Combining formal Graphic Design education with hands-on promotional design and visual arts.
+              </p>
+            </div>
+            <div class="border-t-2 border-black mt-6 pt-4 text-xs font-bold uppercase space-y-1.5">
+              <div>▪ Promotional Design</div>
+              <div>▪ Poster &amp; Collage Art</div>
+              <div>▪ Reference Drawing</div>
+              <div>▪ Painting &amp; Clay Sculpting</div>
+              <div>▪ Jewelry Design &amp; Photography</div>
+            </div>
+          </div>
+
+          <!-- Column 3: Communities -->
+          <div class="border-t-4 border-black pt-5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold uppercase mb-2">C for</div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold uppercase leading-tight">Communities<br/>&amp; Leadership</h3>
+              <p class="text-sm font-medium mt-3 leading-relaxed">
+                Active roles in student communities across social media, design, coordination, and management.
+              </p>
+            </div>
+            <div class="border-t-2 border-black mt-6 pt-4 text-xs font-bold uppercase space-y-2">
+              <div>▪ ACM (2026–2027)<br/><span class="font-medium normal-case">Başkan Yardımcılığı &amp; Sosyal Medya Yönetim Kurulu</span></div>
+              <div>▪ IEEE (2023–2024)<br/><span class="font-medium normal-case">Sosyal Medya ve Tasarım Komitesi</span></div>
+              <div>▪ BBT (2023–2024)<br/><span class="font-medium normal-case">Sosyal Etkinlik Koordinatörü</span></div>
+              <div>▪ Instagram Bio:<br/><a href="https://www.instagram.com/yaptiklarimveistediklerim/" target="_blank" rel="noopener noreferrer" class="underline normal-case">@yaptiklarimveistediklerim</a></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase border-t border-black pt-4">
+        <button class="next-panel hover:underline" data-target="panel-02">← 02 MY WORK</button>
+        <button class="next-panel hover:underline" data-target="panel-04">04 MY JOURNEY →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 04: MY JOURNEY -->
+  <div id="panel-04" class="panel-overlay" style="background-color: var(--green);">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+      <div class="fixed left-4 top-1/2 -translate-y-1/2 panel-giant-num -z-0 hidden lg:block">4</div>
+
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2" style="background: var(--pink);">04</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black">MY<br/>JOURNEY</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <!-- Timeline mirroring screenshot 04 -->
+      <div class="relative z-10 max-w-5xl lg:ml-auto lg:w-[74%] my-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+          <div>
+            <div class="text-xs font-bold uppercase mb-2">2018 – 2022</div>
+            <div class="flex items-center mb-4">
+              <span class="w-3.5 h-3.5 bg-black block shrink-0"></span>
+              <span class="h-[2px] bg-black w-full"></span>
+            </div>
+            <h3 class="text-xl font-extrabold uppercase leading-tight">High School &amp; Erasmus+</h3>
+            <p class="text-sm font-medium mt-2">
+              Metin-Nuran Çakallıklı Anatolian High School. Erasmus+ exchange program in Riga, Latvia.
+            </p>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase mb-2">2023 – NOW</div>
+            <div class="flex items-center mb-4">
+              <span class="w-3.5 h-3.5 bg-black block shrink-0"></span>
+              <span class="h-[2px] bg-black w-full"></span>
+            </div>
+            <h3 class="text-xl font-extrabold uppercase leading-tight">Software Engineering</h3>
+            <p class="text-sm font-medium mt-2">
+              Muğla Sıtkı Koçman University (English).<br/>
+              <span class="text-xs font-bold block mt-2">2023–24: IEEE &amp; BBT</span>
+            </p>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase mb-2">2024 – 2026</div>
+            <div class="flex items-center mb-4">
+              <span class="w-3.5 h-3.5 bg-black block shrink-0"></span>
+              <span class="h-[2px] bg-black w-full"></span>
+            </div>
+            <h3 class="text-xl font-extrabold uppercase leading-tight">Experience &amp; Projects</h3>
+            <p class="text-sm font-medium mt-2">
+              2024: Beyoğlu Sanat (Animator)<br/>
+              2025: FloraHeal (Scrum Master)<br/>
+              2026: Şok Marketler (Sales Associate)
+            </p>
+          </div>
+
+          <div>
+            <div class="inline-block text-xs font-bold uppercase mb-2 px-1.5 py-0.5" style="background: var(--pink);">2026 → NOW</div>
+            <div class="flex items-center mb-4">
+              <span class="w-3.5 h-3.5 block shrink-0" style="background: var(--pink);"></span>
+              <span class="h-[2px] bg-black w-full"></span>
+            </div>
+            <h3 class="text-xl font-extrabold uppercase leading-tight">Graphic Design &amp; ACM</h3>
+            <p class="text-sm font-medium mt-2">
+              Istanbul University (Associate Degree in Graphic Design).<br/>
+              <span class="text-xs font-bold block mt-2">2026–27: ACM Vice Chair &amp; Social Media Board</span>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase border-t border-black pt-4">
+        <button class="next-panel hover:underline" data-target="panel-03">← 03 WHAT I DO</button>
+        <button class="next-panel hover:underline" data-target="panel-05">NEXT STOP: YOUR TEAM? → 05 WHAT'S NEXT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 05: WHAT'S NEXT -->
+  <div id="panel-05" class="panel-overlay" style="background-color: var(--orange);">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+      <div class="fixed left-4 top-1/2 -translate-y-1/2 panel-giant-num -z-0 hidden lg:block">5</div>
+
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2" style="background: var(--blue);">05</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black">WHAT'S<br/>NEXT</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="relative z-10 max-w-4xl lg:ml-auto lg:w-[70%] my-10">
+        <h3 class="text-3xl sm:text-5xl md:text-[3.5rem] font-bold leading-[1.12] tracking-tight text-black">
+          I'm actively looking for an <span class="hl-blue">internship</span> where I can contribute with both code &amp; design.
+        </h3>
+
+        <p class="mt-8 text-lg sm:text-xl font-medium text-black max-w-2xl leading-relaxed">
+          Yazılım Mühendisliği (İngilizce) ve Grafik Tasarım eğitimlerimi, topluluklarda edindiğim takım çalışması ve iletişim becerilerimle birleştirerek kendimi geliştirebileceğim bir <strong>staj fırsatı</strong> arıyorum.
+        </p>
+
+        <div class="mt-10 flex flex-wrap gap-4">
+          <button class="next-panel border-2 border-black bg-black text-white font-bold uppercase text-xs sm:text-sm px-6 py-4 hover:bg-white hover:text-black transition" data-target="panel-06">
+            İletişime Geç →
+          </button>
+          <a
+            href="https://www.linkedin.com/in/oykukaman"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border-2 border-black font-bold uppercase text-xs sm:text-sm px-6 py-4 hover:bg-black hover:text-white transition"
+          >
+            LinkedIn Profilim ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase border-t border-black pt-4">
+        <button class="next-panel hover:underline" data-target="panel-04">← 04 MY JOURNEY</button>
+        <button class="next-panel hover:underline" data-target="panel-06">06 CONTACT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 06: CONTACT -->
+  <div id="panel-06" class="panel-overlay bg-checkerboard">
+    <div class="w-full min-h-full relative flex flex-col justify-between p-6 sm:p-10 md:p-16">
+
+      <div class="relative z-10 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold px-2 py-0.5 mb-2" style="background: var(--green);">06</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-black bg-[#a8acb0]/90 px-2 inline-block">CONTACT</h2>
+        </div>
+        <button class="close-panel text-3xl sm:text-4xl font-bold text-black bg-[#a8acb0] w-12 h-12 flex items-center justify-center border-2 border-black hover:bg-black hover:text-white transition" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="relative z-10 max-w-4xl my-10">
+        <div class="bg-[#a8acb0] inline-block p-4 sm:p-6 mb-4">
+          <h3 class="text-4xl sm:text-6xl md:text-7xl font-bold leading-none text-black">
+            Let's get<br/>to work.
+          </h3>
+        </div>
+
+        <div class="block mb-8">
+          <span class="inline-flex items-center gap-2 bg-[#a8acb0] px-3 py-1.5 text-xs sm:text-sm font-bold uppercase text-black">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00b43b] inline-block"></span>
+            Aktif olarak staj arıyorum — Open to internship opportunities
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl">
+          <a
+            href="mailto:oykuuukaman@gmail.com"
+            class="flex items-center justify-center gap-2 py-4 px-6 font-bold text-base sm:text-lg text-black border-2 border-black hover:opacity-90 transition"
+            style="background: var(--blue);"
+          >
+            Email (oykuuukaman@gmail.com)
+          </a>
+          <a
+            href="https://www.instagram.com/yaptiklarimveistediklerim/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 py-4 px-6 font-bold text-base sm:text-lg bg-black text-white border-2 border-black hover:bg-white hover:text-black transition"
+          >
+            Instagram (@yaptiklarimveistediklerim) ↗
+          </a>
+          <a
+            href="https://www.linkedin.com/in/oykukaman"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2 py-4 px-6 font-bold text-base sm:text-lg bg-white text-black border-2 border-black hover:bg-black hover:text-white transition"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            href="tel:+905403623834"
+            class="flex items-center justify-center gap-2 py-4 px-6 font-bold text-base sm:text-lg bg-[#00b43b] text-black border-2 border-black hover:bg-black hover:text-white transition"
+          >
+            +90 540 362 3834
+          </a>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex justify-between items-center text-xs font-bold uppercase">
+        <span class="bg-black text-white px-2.5 py-1">© Öykü Kaman</span>
+        <button class="next-panel bg-black text-white px-2.5 py-1 hover:bg-white hover:text-black border border-black transition" data-target="panel-01">01 WHO I AM →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTION SCRIPT (GSAP Hover + Click for Mobile) -->
+  <script>
+    const tiles = document.querySelectorAll('.tile');
+    const panels = document.querySelectorAll('.panel-overlay');
+    const closeButtons = document.querySelectorAll('.close-panel');
+    const nextButtons = document.querySelectorAll('.next-panel');
+    let activePanel = null;
+    let hoverTimer = null;
+
+    // Detect hover-capable devices (desktop)
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function openPanel(panelId) {
+      const target = document.getElementById(panelId);
+      if (!target || activePanel === target) return;
+
+      // Close any open panel immediately
+      if (activePanel) {
+        gsap.set(activePanel, { display: 'none', opacity: 0 });
+      }
+
+      activePanel = target;
+      document.body.style.overflow = 'hidden';
+
+      target.scrollTop = 0;
+      target.classList.add('active');
+
+      gsap.fromTo(
+        target,
+        { display: 'flex', opacity: 0, scale: 0.96 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.35,
+          ease: 'power3.out'
+        }
+      );
+    }
+
+    function closeAllPanels() {
+      clearTimeout(hoverTimer);
+      if (!activePanel) return;
+
+      const closing = activePanel;
+      activePanel = null;
+      document.body.style.overflow = '';
+
+      gsap.to(closing, {
+        opacity: 0,
+        scale: 0.97,
+        duration: 0.22,
+        ease: 'power2.in',
+        onComplete: () => {
+          closing.classList.remove('active');
+          gsap.set(closing, { display: 'none' });
+        }
+      });
+    }
+
+    // Tile Events: Hover opens on desktop, Click opens everywhere
+    tiles.forEach(tile => {
+      const panelId = tile.getAttribute('data-panel');
+
+      tile.addEventListener('click', () => {
+        clearTimeout(hoverTimer);
+        openPanel(panelId);
+      });
+
+      if (canHover) {
+        tile.addEventListener('mouseenter', () => {
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(() => {
+            openPanel(panelId);
+          }, 180); // kısa gecikme: fareyi yanlışlıkla gezdirirken ani sıçramayı önler
+        });
+
+        tile.addEventListener('mouseleave', () => {
+          clearTimeout(hoverTimer);
+        });
+      }
+    });
+
+    // Close buttons
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', closeAllPanels);
+    });
+
+    // Navigate between panels
+    nextButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextId = btn.getAttribute('data-target');
+        openPanel(nextId);
+      });
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllPanels();
+    });
+
+    // Subtle entrance animation for grid tiles
+    gsap.from('.tile', {
+      opacity: 0,
+      y: 18,
+      duration: 0.5,
+      stagger: 0.06,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity'
+    });
+  </script>
+</body>
+</html>
